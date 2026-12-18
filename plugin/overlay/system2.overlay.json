@@ -1,0 +1,133 @@
+{
+  "name": "distcompute",
+  "version": "2.0.0",
+  "description": "DDD + Pike's Rules + Reactive Manifesto guidance for distributed systems architecture: draw boundaries where the domain language changes, justify each with measured scale, and specify reactive properties only between bounded contexts.",
+  "schema_version": "1.0.0",
+  "tags": ["distributed-systems", "architecture-policy", "ddd"],
+
+  "compatibility": {
+    "known_conflicts": [],
+    "tested_with": [],
+    "review_when_combined_with_tags": ["architecture-policy", "distributed-systems"]
+  },
+
+  "contributions": {
+    "orchestrator": {
+      "principles": [
+        {
+          "id": "three-pillar-principles",
+          "content_file": "contributions/orchestrator/principles.md"
+        }
+      ]
+    },
+
+    "agents": {
+      "spec-coordinator": {
+        "prompt_sections": {
+          "style_requirements": [
+            {
+              "id": "domain-scale-context",
+              "content_file": "contributions/agents/spec-coordinator.md",
+              "summary": "Assess domain languages, scale (numeric events/users), latency, failure modes, and team count before writing; flag term polysemy as a likely bounded context boundary; record domain/distribution constraints under Constraints & Invariants; don't force distributed framing on small systems."
+            }
+          ]
+        }
+      },
+
+      "requirements-engineer": {
+        "prompt_sections": {
+          "guardrails": [
+            {
+              "id": "ddd-distributed-guardrails",
+              "content_file": "contributions/agents/requirements-engineer.md",
+              "summary": "Name aggregates and bounded contexts as they emerge; state consistency as observable guarantees with a why; never prescribe databases, sync/async, or topology; scope distributed-systems requirements to measured scale and demote unjustified ones to design considerations."
+            }
+          ]
+        }
+      },
+
+      "design-architect": {
+        "prompt_sections": {
+          "design_constraints": [
+            {
+              "id": "ddd-pike-reactive-design",
+              "content_file": "contributions/agents/design-architect.md",
+              "summary": "Identify bounded contexts and aggregates before component topology; no shared databases or cross-aggregate transactions; ACLs at alien-model boundaries; data structures first; every boundary and coordination mechanism needs a domain or measured-scale justification; reactive properties only between contexts; evaluate a modular-monolith alternative."
+            }
+          ]
+        }
+      },
+
+      "code-reviewer": {
+        "prompt_sections": {
+          "review_criteria": [
+            {
+              "id": "ddd-distributed-review",
+              "content_file": "contributions/agents/code-reviewer-review.md",
+              "summary": "Flag cross-context imports, cross-aggregate transactions, shared databases between contexts, untimed or non-idempotent boundary calls, and infrastructure disproportionate to measured load; probe whether new contexts are domain-driven or would a module boundary suffice."
+            }
+          ],
+          "surface_area_delta": [
+            {
+              "id": "ddd-surface-area",
+              "content_file": "contributions/agents/code-reviewer-surface.md",
+              "summary": "Also count bounded context, aggregate, cross-context coupling, coordination mechanism, and Anti-Corruption Layer changes."
+            }
+          ]
+        }
+      },
+
+      "executor": {
+        "prompt_sections": {
+          "implementation_discipline": [
+            {
+              "id": "ddd-implementation-discipline",
+              "content_file": "contributions/agents/executor.md",
+              "summary": "Cross bounded contexts only through published interfaces; no cross-context joins or cross-aggregate transactions (stop and escalate instead); idempotent, timed, correlated boundary handlers; no coordination or resilience infrastructure unless the task plan requires it; measure before optimizing."
+            }
+          ]
+        }
+      }
+    },
+
+    "spec": {
+      "context": {
+        "required_sections": [
+          {
+            "id": "domain-model-sketch",
+            "section_heading": "Domain Model Sketch",
+            "description": "Preliminary bounded contexts if apparent, key aggregate candidates, ubiquitous language terms that mean different things to different stakeholders, and known integration boundaries with external systems. A sketch for design-architect to refine."
+          },
+          {
+            "id": "communication-scale-intent",
+            "section_heading": "Communication & Scale Intent",
+            "description": "Default communication model (sync vs. async), expected scale trajectory with actual numbers, known failure scenarios to tolerate, and operational scope: single-team research tool, multi-team platform, or production service with SLAs."
+          }
+        ]
+      },
+      "requirements": {
+        "required_sections": [
+          {
+            "id": "consistency-domain-boundaries",
+            "section_heading": "Consistency & Domain Boundaries",
+            "description": "Aggregate boundaries, consistency scope per aggregate, staleness tolerances between aggregates, bounded context language differences, and context relationship types. Only for requirements that span multiple domain boundaries."
+          }
+        ]
+      },
+      "design": {
+        "required_sections": [
+          {
+            "id": "bounded-contexts-context-map",
+            "section_heading": "Bounded Contexts & Context Map",
+            "description": "Identified contexts with ubiquitous language summary, context relationship patterns, aggregate inventory per context, and a domain-driven (not infrastructure-driven) justification for each context boundary."
+          },
+          {
+            "id": "communication-topology",
+            "section_heading": "Communication Topology",
+            "description": "Message patterns between contexts, consistency model per aggregate boundary, back-pressure strategy where throughput justifies it, failure isolation per context, and explicit justification for any synchronous coupling."
+          }
+        ]
+      }
+    }
+  }
+}

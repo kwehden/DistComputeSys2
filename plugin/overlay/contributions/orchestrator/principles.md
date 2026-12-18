@@ -1,10 +1,3 @@
-# Orchestrator Patch — Three-Pillar Distributed Systems Stance
-
-**Target:** Project CLAUDE.md → `## Operating principles` section
-**Action:** Append after existing bullets
-
----
-
 - Domain-first boundaries. Draw system boundaries where the domain model's language changes
   (DDD Bounded Contexts), not where infrastructure naturally splits. Infrastructure topology
   follows domain topology, not the reverse. When a subagent proposes component boundaries,

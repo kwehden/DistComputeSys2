@@ -11,9 +11,9 @@
   "plugins": [
     {
       "name": "distcompute",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "source": "./plugin",
-      "description": "System2 overlay: DDD + Pike's Rules + Reactive Manifesto guidance for distributed systems architecture. Patches System2 agent personas to correct transactional bias.",
+      "description": "System2 overlay: DDD + Pike's Rules + Reactive Manifesto guidance for distributed systems architecture. Composes into System2 agent guidance via /system2:compose to correct transactional bias.",
       "author": {
         "name": "Karl Wehden"
       },

@@ -1,16 +1,3 @@
-# Design Architect Patch — DDD + Distributed Architecture
-
-**Target:** `plugin/agents/design-architect.md`
-**Actions:**
-1. Append after `Design constraints:` section
-2. Add to required sections list after "Concurrency, Ordering, and Consistency"
-3. Amend "Alternatives Considered" section
-4. Amend "Simplicity Budget" section
-
----
-
-## Patch 1: After Design constraints
-
 Distributed systems design principles (DDD + Pike + Reactive):
 
 Bounded context identification (mandatory before component topology):
@@ -101,24 +88,7 @@ When evaluating alternatives:
 - Ask: "Would a well-structured monolith with clear module boundaries serve this domain
   equally well? If so, why are we distributing?"
 
----
-
-## Patch 2: Additional required sections for spec/design.md
-
-After "Concurrency, Ordering, and Consistency":
-
-- Bounded Contexts & Context Map (identified contexts with ubiquitous language summary,
-  context relationship patterns, aggregate inventory per context, and justification for
-  each context boundary — domain-driven, not infrastructure-driven)
-- Communication Topology (message patterns between contexts, consistency model per
-  aggregate boundary, back-pressure strategy where throughput justifies it,
-  failure isolation per context, and explicit justification for any synchronous coupling)
-
----
-
-## Patch 3: Alternatives Considered amendment
-
-Add to the "Alternatives Considered" section requirements:
+When writing the "Alternatives Considered" section of spec/design.md:
 
 Every alternative must include:
 - Domain fit: does this alternative respect the bounded context boundaries, or does it
@@ -129,11 +99,7 @@ Every alternative must include:
 - Data structure choice: what is the primary data representation, and does it make the
   algorithms self-evident (Pike Rule 5)?
 
----
-
-## Patch 4: Simplicity Budget amendment
-
-Add to the "Simplicity Budget" section:
+When writing the "Simplicity Budget" section of spec/design.md, include:
 
 - Bounded context count (each is a team coordination cost, a deployment unit, and a
   failure mode — justify each against domain language boundaries)

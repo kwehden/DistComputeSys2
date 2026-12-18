@@ -1,15 +1,3 @@
-# Code Reviewer Patch — DDD + Distributed Review Criteria
-
-**Target:** `plugin/agents/code-reviewer.md`
-**Actions:**
-1. Append to `Review checklist:`
-2. Append to `Surface-area delta:`
-3. Append to `Future-change probe:`
-
----
-
-## Patch 1: Review checklist additions
-
 - Domain model integrity (DDD):
   * Bounded context discipline: does code in one context directly reference internals
     of another context? Flag any import that crosses a context boundary without going
@@ -51,20 +39,7 @@
     or coordination mechanism, ask: could this be a module boundary within an existing
     service? The burden is on complexity to justify itself.
 
----
-
-## Patch 2: Surface-area delta additions
-
-- Bounded context boundaries added/changed/removed
-- Aggregate boundaries added/changed
-- Cross-context coupling points added/removed
-- Coordination mechanisms added/removed (locks, transactions, consensus, sagas)
-- Anti-Corruption Layers added/modified
-
----
-
-## Patch 3: Future-change probe additions
-
+Future-change probe additions:
 - Assess whether the diff respects or violates existing bounded context boundaries.
 - Identify any new cross-context coupling that would make independent deployment harder.
 - Assess whether new aggregates are sized correctly (not too large, not split across contexts).

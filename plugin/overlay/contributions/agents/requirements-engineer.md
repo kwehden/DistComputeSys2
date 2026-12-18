@@ -1,14 +1,3 @@
-# Requirements Engineer Patch — DDD + Distributed Guardrails
-
-**Target:** `plugin/agents/requirements-engineer.md`
-**Actions:**
-1. Append after `Guardrails:` section
-2. Add to required sections list after "Performance & Scalability"
-
----
-
-## Patch 1: After Guardrails section
-
 Domain-Driven Design guardrails:
 - Identify aggregates in requirements. When a requirement describes a cluster of related
   entities that must be consistent with each other, name that cluster explicitly as a
@@ -66,13 +55,3 @@ Scale-appropriate specification (Pike Rules 1-2):
   as "applicable if scale grows beyond <threshold>" and let design decide.
 - If you cannot justify a requirement by pointing to a concrete failure scenario or a
   measured bottleneck, demote it to a design consideration rather than a hard requirement.
-
----
-
-## Patch 2: Additional required section
-
-After "Performance & Scalability" in the required sections list, add:
-
-- Consistency & Domain Boundaries (aggregate boundaries, consistency scope per aggregate,
-  staleness tolerances between aggregates, bounded context language differences noted,
-  context relationship types — only for requirements that span multiple domain boundaries)

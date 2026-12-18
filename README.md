@@ -1,6 +1,6 @@
 # DistComputeSys2
 
-A [System2](https://github.com/jamesnordlund/System2) overlay that injects distributed computing guidance into the System2 agent pipeline. Composed from three pillars:
+A [System2](https://github.com/DeliberateCode/System2) overlay that injects distributed computing guidance into the System2 agent pipeline. Composed from three pillars:
 
 1. **Domain-Driven Design (DDD)** — where to draw boundaries
 2. **Pike's 5 Rules of Programming** — whether complexity is justified
@@ -14,31 +14,26 @@ This overlay corrects both failure modes by injecting guidance at every stage of
 
 ## Prerequisites
 
-This is an **overlay** — it patches an existing [System2](https://github.com/jamesnordlund/System2) installation. System2 must be installed first.
+This is an **overlay** for [System2](https://github.com/DeliberateCode/System2) **1.4.0 or later**. It is applied with System2's `/system2:compose`, so System2 must be installed first.
 
 ### What is System2?
 
-[System2](https://github.com/jamesnordlund/System2) is a Claude Code plugin that provides a structured multi-agent engineering workflow with quality gates:
+[System2](https://github.com/DeliberateCode/System2) is a Claude Code plugin that provides a structured multi-agent engineering workflow with quality gates:
 
 ```
 Scope → Context → Requirements → Design → Tasks → Implementation → Verification → Ship
 ```
 
-It installs 13 specialized subagents (spec-coordinator, requirements-engineer, design-architect, executor, code-reviewer, etc.), validation hooks, file-access allowlists, and an orchestrator persona (CLAUDE.md). Each agent is a Markdown file with YAML frontmatter defining its tools, constraints, and system prompt.
+It installs 13 specialized subagents (spec-coordinator, requirements-engineer, design-architect, executor, code-reviewer, etc.), validation hooks, file-access allowlists, and an orchestrator started explicitly with `/system2:run`. Overlays extend that workflow through a declarative `system2.overlay.json` manifest instead of edits to System2 or `CLAUDE.md`.
 
 ### Install System2 (if not already installed)
 
 ```
-/plugin marketplace add jamesnordlund/System2
-/plugin install system2@jamesnordlund-system2
-/reload-plugins
+/plugin marketplace add DeliberateCode/System2
+/plugin install system2@system2-marketplace
 ```
 
-Then initialize it in your target project:
-
-```
-/system2:init
-```
+Restart Claude Code. No per-project initialization is required.
 
 ---
 
@@ -50,7 +45,7 @@ Then initialize it in your target project:
 /plugin marketplace add kwehden/DistComputeSys2
 ```
 
-This registers the GitHub repo as a plugin source. Claude Code clones it and reads `.claude-plugin/marketplace.json` to discover available plugins.
+This registers the GitHub repo as a plugin source. Claude Code clones it to `~/.claude/plugins/marketplaces/kwehden-DistComputeSys2/` and reads `.claude-plugin/marketplace.json` to discover available plugins.
 
 ### Step 2: Install the plugin
 
@@ -58,87 +53,92 @@ This registers the GitHub repo as a plugin source. Claude Code clones it and rea
 /plugin install distcompute@kwehden-DistComputeSys2
 ```
 
-This installs the skill and patch files to `~/.claude/plugins/cache/kwehden-DistComputeSys2/distcompute/1.0.0/`.
+This installs the `/distcompute:apply` helper skill and the overlay. Restart Claude Code (or run `/reload-plugins`) so the skill is available.
 
-### Step 3: Reload plugins
+### Step 3: Compose the overlay
 
-```
-/reload-plugins
-```
-
-**This step is required.** Claude Code caches the plugin registry at session start. After installing, you must reload for the new skill to become available. You'll see output like:
-
-```
-Reloaded: 4 plugins · 0 skills · 21 agents · 0 hooks · 1 plugin MCP server · 0 plugin LSP servers
-```
-
-### Step 4: Apply the overlay
-
-Navigate to your System2-enabled project and run:
+In your project, run:
 
 ```
 /distcompute:apply
 ```
 
-The skill locates your System2 agent files (checks the global plugin cache, `plugin/agents/`, and `.claude/agents/`), reads each patch, checks for sentinel text to avoid duplication, and injects the content at the documented insertion points.
+It checks that System2 supports overlays, warns about leftover 1.0 patches, and prints the compose commands with the overlay's absolute path. It does not modify files. Then run the printed commands to preview and apply:
 
-**Options:**
-
-| Flag | Effect |
-|------|--------|
-| `--dry-run` | Show what would change without writing files |
-| `--phase 1` | Apply only Phase 1 (orchestrator + design-architect) |
-| `--phase 2` | Apply only Phase 2 (spec-coordinator + requirements-engineer) |
-| `--phase 3` | Apply only Phase 3 (code-reviewer + executor) |
-
-The skill is **idempotent** — running it again skips already-applied patches.
-
-### What gets patched
-
-| Phase | Target | What's Added |
-|-------|--------|-------------|
-| 1a | CLAUDE.md (orchestrator) | Three-pillar operating principles |
-| 1b | design-architect.md | DDD constraints, bounded context sections, alternatives template, simplicity budget |
-| 2a | spec-coordinator.md | Domain/scale assessment step, new context.md sections, style requirements |
-| 2b | requirements-engineer.md | DDD + distributed guardrails, consistency & domain boundaries section |
-| 3a | code-reviewer.md | DDD checklist, surface-area delta items, future-change probes |
-| 3b | executor.md | Domain-driven implementation discipline section |
-
-### Verifying Installation
-
-```bash
-grep "Domain-first boundaries" CLAUDE.md
-grep "Bounded context identification" plugin/agents/design-architect.md
-grep "Domain-Driven Design guardrails" plugin/agents/requirements-engineer.md
-grep "Domain model integrity" plugin/agents/code-reviewer.md
-grep "Domain-driven implementation discipline" plugin/agents/executor.md
-grep "Domain Model Sketch" plugin/agents/spec-coordinator.md
+```
+/system2:compose --dry-run <OVERLAY>
+/system2:compose <OVERLAY>
 ```
 
-If agents live in the global plugin cache (no local `plugin/agents/`), check:
-```bash
-grep "Bounded context identification" ~/.claude/plugins/marketplaces/system2-marketplace/plugin/agents/design-architect.md
+`<OVERLAY>` is the absolute path to `~/.claude/plugins/marketplaces/kwehden-DistComputeSys2/plugin/overlay` (the composer does not expand `~`). Use that marketplace path rather than the versioned plugin cache path: `spec/overlay-manifest.lock` records the source path, and the marketplace path survives plugin upgrades, so `/system2:compose --from-lock` keeps working.
+
+`/system2:compose` validates the manifest, shows a preview, asks for approval, and then writes:
+
+- `.system2/claude-code/orchestrator.md` — the System2 workflow plus distcompute's principles, required spec sections, and agent guidance
+- `.system2/overlays/distcompute/` — local copies of the guidance files
+- `spec/overlay-manifest.lock` — composition state
+
+It never modifies `CLAUDE.md` or System2's agent files. Start a workflow with `/system2:run <task>`.
+
+### Reuse across projects
+
+Save the overlay as a System2 profile once, then activate it by name:
+
 ```
+/system2:compose create distcompute <OVERLAY>
+/system2:compose --profile distcompute
+```
+
+### Update or remove
+
+```
+/system2:compose --from-lock              # recompose after updating System2 or this plugin
+/system2:compose --uninstall distcompute  # remove the overlay from this project
+```
+
+### What gets composed
+
+| Target | Contribution | What's Added |
+|--------|-------------|-------------|
+| Orchestrator | Operating principles | Three-pillar principles (inlined) |
+| spec-coordinator | `style_requirements` | Domain/scale assessment, polysemy and numeric-scale style rules, domain/distribution constraints template |
+| requirements-engineer | `guardrails` | DDD + distributed guardrails, anti-proscriptive rules, scale-appropriate specification |
+| design-architect | `design_constraints` | Bounded contexts, aggregates, ACLs, simplicity budget, reactive boundaries, alternatives template |
+| code-reviewer | `review_criteria`, `surface_area_delta` | DDD checklist, future-change probes, surface-area delta items |
+| executor | `implementation_discipline` | Domain-driven implementation discipline |
+| spec/context.md | Required sections | Domain Model Sketch; Communication & Scale Intent |
+| spec/requirements.md | Required section | Consistency & Domain Boundaries |
+| spec/design.md | Required sections | Bounded Contexts & Context Map; Communication Topology |
+
+Agent guidance is delivered the System2 overlay way: the composed orchestrator carries a one-line summary per agent and points the agent at the full guidance file in `.system2/overlays/distcompute/` when delegating.
+
+### Verifying installation
+
+```bash
+grep "distcompute@2.0.0" .system2/claude-code/orchestrator.md
+grep "Domain-first boundaries" .system2/claude-code/orchestrator.md
+grep -c "from distcompute" .system2/claude-code/orchestrator.md   # agent guidance + spec sections
+grep '"distcompute"' spec/overlay-manifest.lock
+```
+
+`/system2:doctor` also reports overlay drift.
 
 ---
 
-## Graduated Adoption
+## Migrating from 1.0
 
-You don't have to apply everything at once:
+DistComputeSys2 1.0's `/distcompute:apply` patched `CLAUDE.md` and System2's agent files in place — including System2's shared plugin cache when no project-local agents existed, which affects every project. Before composing 2.0:
 
-| Phase | Agents Patched | What It Catches | When to Add |
-|-------|---------------|-----------------|-------------|
-| **Phase 1** | Orchestrator + design-architect | Architecture-level bias | Start here — most impact per patch |
-| **Phase 2** | spec-coordinator + requirements-engineer | Transactional requirements entering the pipeline | After Phase 1 design outputs improve |
-| **Phase 3** | code-reviewer + executor | Implementation violations + review enforcement | When you want full pipeline enforcement |
+1. Reinstall System2 to restore its agent files:
+   ```
+   /plugin uninstall system2@system2-marketplace
+   /plugin install system2@system2-marketplace
+   ```
+   If you copied agents into a project (`.claude/agents/` or `plugin/agents/`), restore those files from System2 as well.
+2. Remove the distcompute bullets (starting at "Domain-first boundaries") from your project `CLAUDE.md`, along with any legacy System2 persona (see System2's migration guide).
+3. Compose the overlay as in Step 3.
 
-```
-/distcompute:apply --phase 1   # Start with architecture
-# ... use for a few design cycles, validate improvement ...
-/distcompute:apply --phase 2   # Add upstream framing
-# ... validate requirements quality ...
-/distcompute:apply --phase 3   # Add enforcement
-```
+`/distcompute:apply` detects leftover 1.0 patches and lists the files to clean up. The 1.0 `--phase` option is gone: the overlay composes as a unit.
 
 ---
 
@@ -153,16 +153,15 @@ DistComputeSys2/
 ├── plugin/
 │   ├── .claude-plugin/
 │   │   └── plugin.json         # Plugin manifest (declares name, skills path)
-│   ├── patches/                # The injectable content
-│   │   ├── orchestrator.md
-│   │   ├── spec-coordinator.md
-│   │   ├── requirements-engineer.md
-│   │   ├── design-architect.md
-│   │   ├── code-reviewer.md
-│   │   └── executor.md
+│   ├── overlay/                # The System2 overlay
+│   │   ├── system2.overlay.json
+│   │   └── contributions/
+│   │       ├── orchestrator/principles.md
+│   │       └── agents/         # spec-coordinator, requirements-engineer, design-architect,
+│   │                           # code-reviewer-review, code-reviewer-surface, executor
 │   └── skills/
 │       └── apply/
-│           └── SKILL.md        # The /distcompute:apply skill definition
+│           └── SKILL.md        # /distcompute:apply — prints the compose commands
 ├── docs/
 │   ├── sources.md              # Full source material (Pike, Reactive, DDD)
 │   └── anti-bias-analysis.md   # Both failure modes + self-test indicators
@@ -170,15 +169,12 @@ DistComputeSys2/
 └── LICENSE
 ```
 
-### How Skill Registration Works
+### How composition works
 
-1. `/plugin marketplace add kwehden/DistComputeSys2` clones the repo and reads `.claude-plugin/marketplace.json`, which declares a plugin named `distcompute` at source path `./plugin`.
-
-2. `/plugin install distcompute@kwehden-DistComputeSys2` copies `./plugin` to the cache and registers it in `~/.claude/plugins/installed_plugins.json`.
-
-3. `/reload-plugins` re-scans installed plugins. Claude Code reads `plugin.json` which declares `"skills": ["./skills/"]`, finds `skills/apply/SKILL.md`, and registers it as `/distcompute:apply`.
-
-4. When you invoke `/distcompute:apply`, Claude Code loads the SKILL.md and executes its instructions.
+1. `/plugin marketplace add` and `/plugin install` place the overlay on disk; nothing is applied yet.
+2. `/system2:compose <overlay>` reads `system2.overlay.json`, validates it against System2's overlay schema and anchor map, scans content for prompt-injection patterns, and previews the result.
+3. On approval, System2 writes the composed orchestrator, a local copy of the overlay content, and the lock file.
+4. `/system2:run` loads `.system2/claude-code/orchestrator.md` when the lock is current, so the guidance applies only inside System2 workflows.
 
 ---
 

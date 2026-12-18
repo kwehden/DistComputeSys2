@@ -1,10 +1,3 @@
-# Executor Patch — DDD + Distributed Implementation Discipline
-
-**Target:** `plugin/agents/executor.md`
-**Action:** Insert new section after `## Anti-additive bias` (before `## Slop catalog`)
-
----
-
 ## Domain-driven implementation discipline
 
 Bounded context enforcement:

@@ -1,0 +1,5 @@
+- Bounded context boundaries added/changed/removed
+- Aggregate boundaries added/changed
+- Cross-context coupling points added/removed
+- Coordination mechanisms added/removed (locks, transactions, consensus, sagas)
+- Anti-Corruption Layers added/modified
